@@ -1,5 +1,6 @@
 import { Model, model, models, Schema } from "mongoose";
 import { SubjectDocument } from "../types/subject";
+import { subjectTypes } from "../schemas/subjectSchema";
 
 const subjectSchema: Schema<SubjectDocument> = new Schema(
   {
@@ -13,6 +14,7 @@ const subjectSchema: Schema<SubjectDocument> = new Schema(
       type: String,
       required: [true, "Subject code is required"],
       unique: true,
+      uppercase: true,
       trim: true,
     },
     // course: { type: Schema.Types.ObjectId, ref: "Course" },
@@ -21,7 +23,7 @@ const subjectSchema: Schema<SubjectDocument> = new Schema(
       type: Number,
       required: [true, "Number of credits is required"],
     },
-    faculty: [
+    facultyId: [
       {
         type: Schema.Types.ObjectId,
         ref: "User",
@@ -30,7 +32,7 @@ const subjectSchema: Schema<SubjectDocument> = new Schema(
     subjectType: {
       type: String,
       required: [true, "Subject type is required"],
-      enum: ["Core", "Elective", "Breadth", "Lab", "Project"],
+      enum: subjectTypes,
     },
   },
   { timestamps: true }

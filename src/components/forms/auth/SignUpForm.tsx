@@ -3,13 +3,21 @@
 import { signIn } from "next-auth/react";
 import { useEffect, useTransition } from "react";
 import Link from "next/link";
-import { Button, Card, CardBody, CardHeader, cn, Input } from "@heroui/react";
+import {
+  addToast,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  cn,
+  Input,
+} from "@heroui/react";
 import { SignUpButtons } from "./SignUpButtons";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema, signUpSchemaType } from "../../../schemas/signUpSchema";
 import HomeLink from "../../HomeLink";
-import { toast } from "sonner";
+// import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 export function SignUpForm({
@@ -30,9 +38,8 @@ export function SignUpForm({
         redirect: false,
       });
 
-      if (res.error) toast.error(res.code);
+      if (res.error) addToast({ title: res.code, color: "danger" });
       else if (res?.url) router.replace("/dashboard");
-
     });
   };
 
@@ -46,7 +53,7 @@ export function SignUpForm({
   });
 
   useEffect(() => {
-    if (errorMessage) toast.error(errorMessage);
+    if (errorMessage) addToast({ title: errorMessage, color: "danger" });
   }, [errorMessage]);
 
   return (

@@ -1,20 +1,17 @@
 import z from "zod";
-import { initialStateType } from "../components/forms/HandleServerAction";
+import { ResponseType } from "../components/forms/HandleServerAction";
+import getAuthenticatedUser from "./getAuthenticatedUser";
+import { User } from "next-auth";
 
-const formActionWrapper = <formDataType> (
-  fn: (
-    // prevState: initialStateType,
-    formData: formDataType
-  ) => Promise<initialStateType>
+const formActionWrapper = <formDataType>(
+  fn: (formData: formDataType, user: User) => Promise<ResponseType>
 ) => {
-  return async (
-    // prevState: initialStateType,
-    formData: formDataType
-  ): Promise<initialStateType> => {
+  return async (formData: formDataType): Promise<ResponseType> => {
     try {
-      return await fn(
-        // prevState, 
-        formData);
+      const user = await getAuthenticatedUser();
+      if (!user) return { status: 401, message: "Unauthorized. Please Login" };
+
+      return await fn(formData, user);
     } catch (error) {
       console.error(error);
 

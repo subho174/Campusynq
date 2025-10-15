@@ -11,7 +11,11 @@ const assignmentSchema: Schema<AssignmentDocument> = new Schema(
       required: [true, "Assignment title is required"],
       trim: true,
     },
-    description: { type: String, trim: true },
+    description: {
+      type: String,
+      trim: true,
+      maxlength: 100,
+    },
     subject: {
       type: Schema.Types.ObjectId,
       ref: "Subject",
@@ -24,20 +28,35 @@ const assignmentSchema: Schema<AssignmentDocument> = new Schema(
     },
     dueDate: {
       type: Date,
-      required: [true, "Due date is required"],
+      default: null,
+      validate: {
+        validator: function (value: Date) {
+          if (!value) return true; // allow optional
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          const minDate = new Date(today);
+          minDate.setDate(today.getDate() + 1);
+          return value >= minDate;
+        },
+        message: "Due date must be at least 1 day later",
+      },
     },
     maxMarks: Number,
     allowLateSubmission: {
       type: Boolean,
       default: false,
     },
-    attachments: [
-      {
-        filename: String,
-        url: String,
-        //   size: Number
-      },
-    ],
+    // attachments: [
+    //   {
+    //     filename: String,
+    //     url: String,
+    //     // size: Number,
+    //   },
+    // ],
+    attachment: {
+      filename: String,
+      url: String,
+    },
   },
   { timestamps: true }
 );

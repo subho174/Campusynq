@@ -15,10 +15,6 @@ import { Controller, useFieldArray, useFormContext } from "react-hook-form";
 
 const RoleStepper = ({ role }: { role: UserRoleType }) => {
   const { control } = useFormContext<StudentSchemaType | FacultySchemaType>();
-//   const { fields, append, remove } = useFieldArray({
-//     control,
-//     name: "subjects",
-//   });
 
   if (role === "Student")
     return (
@@ -48,9 +44,14 @@ const RoleStepper = ({ role }: { role: UserRoleType }) => {
         <Controller
           control={control}
           name="program"
-          render={({ field: { onChange, value } }) => (
+          render={({
+            field: { onChange, value },
+            fieldState: { invalid, error },
+          }) => (
             <Select
               isRequired
+              errorMessage={error?.message}
+              isInvalid={invalid}
               onSelectionChange={({ currentKey: currentProgram }) => {
                 //   setselectedProgram(currentProgram as ProgramType);
                 onChange(currentProgram);
@@ -70,9 +71,14 @@ const RoleStepper = ({ role }: { role: UserRoleType }) => {
         <Controller
           control={control}
           name="department"
-          render={({ field: { onChange, value } }) => (
+          render={({
+            field: { onChange, value },
+            fieldState: { invalid, error },
+          }) => (
             <Select
               isRequired
+              errorMessage={error?.message}
+              isInvalid={invalid}
               onSelectionChange={({ currentKey: currentDept }) => {
                 //   setselectedDept(currentDept as DepartmentType);
                 onChange(currentDept);
@@ -94,15 +100,20 @@ const RoleStepper = ({ role }: { role: UserRoleType }) => {
           <Controller
             control={control}
             name="admissionYear"
-            render={({ fieldState: { invalid, error } }) => (
+            render={({
+              field: { value, onChange },
+              fieldState: { invalid, error },
+            }) => (
               <NumberInput
                 formatOptions={{ useGrouping: false }}
                 isRequired
                 defaultValue={new Date().getFullYear()}
+                value={value}
                 minValue={1990}
                 maxValue={new Date().getFullYear() + 1}
                 errorMessage={error?.message}
                 isInvalid={invalid}
+                onChange={onChange}
                 label="Admission Year"
                 placeholder="Enter admission year"
               />
@@ -119,14 +130,19 @@ const RoleStepper = ({ role }: { role: UserRoleType }) => {
           <Controller
             control={control}
             name="currentSemester"
-            render={({ fieldState: { invalid, error } }) => (
+            render={({
+              field: { value, onChange },
+              fieldState: { invalid, error },
+            }) => (
               <NumberInput
                 isRequired
                 defaultValue={1}
+                value={value}
                 minValue={1}
                 maxValue={10}
                 errorMessage={error?.message}
                 isInvalid={invalid}
+                onChange={onChange}
                 label="Current Semester"
                 placeholder="Enter current semester"
               />
@@ -142,9 +158,14 @@ const RoleStepper = ({ role }: { role: UserRoleType }) => {
         <Controller
           control={control}
           name="department"
-          render={({ field: { onChange, value } }) => (
+          render={({
+            field: { onChange, value },
+            fieldState: { invalid, error },
+          }) => (
             <Select
               isRequired
+              errorMessage={error?.message}
+              isInvalid={invalid}
               onSelectionChange={({ currentKey: currentDept }) =>
                 onChange(currentDept)
               }
@@ -164,9 +185,14 @@ const RoleStepper = ({ role }: { role: UserRoleType }) => {
         <Controller
           control={control}
           name="designation"
-          render={({ field: { onChange, value } }) => (
+          render={({
+            field: { onChange, value },
+            fieldState: { invalid, error },
+          }) => (
             <Select
               isRequired
+              errorMessage={error?.message}
+              isInvalid={invalid}
               onSelectionChange={({ currentKey: currentDesg }) =>
                 onChange(currentDesg)
               }
@@ -182,37 +208,6 @@ const RoleStepper = ({ role }: { role: UserRoleType }) => {
           )}
           rules={{ required: "Designation is required." }}
         />
-
-        {/* {fields.map((field, index) => (
-          <div key={field.id} className="flex gap-2 items-center">
-            <Controller
-              control={control}
-              name={`subjects.${index}.name`}
-              render={({ field, fieldState: { error } }) => (
-                <Input
-                  {...field}
-                  isRequired
-                  label={`Subject ${index + 1}`}
-                  placeholder="Enter subject name"
-                  errorMessage={error?.message}
-                  isInvalid={!!error}
-                />
-              )}
-            />
-            <Button type="button" color="danger" onPress={() => remove(index)}>
-              Remove
-            </Button>
-          </div>
-        ))}
-
-        <Button type="button" onPress={() => append({ name: "" })}>
-          + Add Subject
-        </Button>
-
-        <Button type="submit" color="primary">
-          Submit
-        </Button>
-        */}
       </>
     );
 };

@@ -22,8 +22,10 @@ const studentSchema: Schema<StudentDocument> = new Schema(
       enum: programs,
     },
     department: {
-      type: Schema.Types.ObjectId,
-      ref: "Department",
+      // type: Schema.Types.ObjectId,
+      // ref: "Department",
+      type: String,
+      required: [true, "Department is required"],
     },
     admissionYear: {
       type: Number,

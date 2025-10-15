@@ -6,15 +6,19 @@ export interface Leave {
   approved?: boolean;
 }
 
-export type DesignationType = "Professor" | "Associate Professor" | "Assitant Professor";
+export type DesignationType =
+  | "Professor"
+  | "Associate Professor"
+  | "Assitant Professor";
 
 export interface IFaculty {
   _id?: Types.ObjectId;
   userId?: Types.ObjectId;
   // employeeId?: string;
-  department?: Types.ObjectId;
+  // department?: Types.ObjectId;
+  department?: String;
   designation?: DesignationType;
-  subjects?: Types.ObjectId[];
+  // subjects?: Types.ObjectId[];
   //   workloadHoursPerWeek?: number;
   leavesTaken?: Leave[];
   //   instituteId: Types.ObjectId;

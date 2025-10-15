@@ -2,30 +2,28 @@
 
 import React, { startTransition, useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import {
   Modal,
   ModalContent,
   ModalHeader,
   ModalBody,
-  ModalFooter,
   Button,
   useDisclosure,
+  addToast,
 } from "@heroui/react";
 import { FieldValues, FormProvider, type UseFormReturn } from "react-hook-form";
-export interface initialStateType {
+export interface ResponseType {
   message: string;
   status: number;
-  // data?: ISummary | IFlashcard;
 }
 
 interface PropsType<FormDataType extends FieldValues> {
   children?: React.ReactNode;
   // className?: string
   submitFunction: (
-    prevState: initialStateType,
+    prevState: ResponseType,
     formData: FormData
-  ) => Promise<initialStateType>;
+  ) => Promise<ResponseType>;
   modalSize:
     | "xs"
     | "sm"
@@ -40,11 +38,11 @@ interface PropsType<FormDataType extends FieldValues> {
     | undefined;
   form: UseFormReturn<FormDataType>;
   // params: Stepper;
-  modalHeaderText: string;
+  modalHeaderText?: string;
   btnText: string;
   loadingBtnText: string;
   onSuccess?: (data: string) => void;
-  // initialState: initialStateType;
+  // initialState: ResponseType;
 }
 
 export default function HandleServerAction<FormDataType extends FieldValues>({
@@ -57,12 +55,12 @@ export default function HandleServerAction<FormDataType extends FieldValues>({
   btnText,
   loadingBtnText,
 }: PropsType<FormDataType>) {
-  const initialState: initialStateType = {
+  const initialState: ResponseType = {
     message: "",
     status: 0,
   };
 
-  const [state, formAction, isPending] = useActionState(
+  const [{ status, message }, formAction, isPending] = useActionState(
     submitFunction,
     initialState
   );
@@ -70,20 +68,23 @@ export default function HandleServerAction<FormDataType extends FieldValues>({
   const router = useRouter();
 
   useEffect(() => {
-    if (state.message) {
-      switch (Math.floor(state.status / 100)) {
+    if (message) {
+      switch (Math.floor(status / 100)) {
         case 2:
-          toast.success(state.message);
+          // toast.success(state.message);
+          addToast({ title: message, color: "success" });
           router.refresh();
           break;
         case 4:
-          toast.error(state.message);
+          // toast.error(state.message);
+          addToast({ title: message, color: "danger" });
           break;
         case 5:
-          toast.info(state.message);
+          // toast.info(state.message);
+          addToast({ title: message, color: "primary" });
       }
     }
-  }, [state]);
+  }, [status, message]);
 
   const { isOpen, onOpen, onOpenChange } = useDisclosure();
 
@@ -101,6 +102,7 @@ export default function HandleServerAction<FormDataType extends FieldValues>({
       </Button>
       <Modal
         isOpen={isOpen}
+        isDismissable={false}
         placement="center"
         size={modalSize}
         onOpenChange={onOpenChange}
@@ -108,13 +110,13 @@ export default function HandleServerAction<FormDataType extends FieldValues>({
         <ModalContent>
           {(onClose) => (
             <FormProvider {...form}>
-              <form onSubmit={form.handleSubmit(submitForm)}>
+              <form onSubmit={form.handleSubmit(submitForm)} className="pb-3">
                 <ModalHeader className="flex flex-col gap-1">
                   {modalHeaderText}
                 </ModalHeader>
                 <ModalBody>{children}</ModalBody>
-                <ModalFooter>
-                  {/* <Button
+                {/* <ModalFooter>
+                  <Button
                   color="danger"
                   variant="flat"
                   isDisabled={isPending}
@@ -130,7 +132,7 @@ export default function HandleServerAction<FormDataType extends FieldValues>({
                 >
                   {isPending ? `${loadingBtnText}...` : btnText}
                 </Button> */}
-                  {/* <div className="space-y-4">
+                {/* <div className="space-y-4">
                   {stepper.switch({
                     user: () => <UserStepper />,
                   })}
@@ -148,8 +150,8 @@ export default function HandleServerAction<FormDataType extends FieldValues>({
                       <Button type="submit">Submit</Button>
                     )}
                   </div>
-                </div> */}
-                </ModalFooter>
+                </div>
+                </ModalFooter> */}
               </form>
             </FormProvider>
           )}

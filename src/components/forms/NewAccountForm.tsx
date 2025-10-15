@@ -1,28 +1,34 @@
 "use client";
 
-import HandleServerAction from "@/src/components/forms/HandleServerAction";
 import {
   baseUserSchema,
   facultySchema,
+  reviewSchema,
   studentSchema,
 } from "@/src/schemas/userSchema";
 import { Button } from "@heroui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { defineStepper } from "@stepperize/react";
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import React, { useCallback, useState } from "react";
+import { FormProvider, useForm } from "react-hook-form";
 import z from "zod";
 import UserStepper from "../stepper/UserStepper";
-import { createUserAccount } from "@/src/actions/account";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
 import { UserRoleType } from "@/src/types/user";
 import RoleStepper from "../stepper/RoleStepper";
+import ReviewStep from "../stepper/ReviewStepper";
+import {
+  addToast,
+  Modal,
+  ModalBody,
+  ModalContent,
+  useDisclosure,
+} from "@heroui/react";
+import { createUserAccount } from "@/src/actions/account";
+import useShowToast from "@/src/utils/showToast";
 
 const baseUserValues = {
   email: "",
   password: "",
-  // role: "Student",
   role: "",
   username: "",
   phone: "",
@@ -39,15 +45,18 @@ const studentValues = {
 const facultyValues = {
   department: "",
   designation: "",
-  subjects: [{name: ""}],
+};
+
+const checkBoxValue = {
+  isChecked: false,
 };
 
 const NewAccountForm = () => {
   const [roleSpecificSchema, setRoleSpecificSchema] = useState<
     typeof studentSchema | typeof facultySchema | z.ZodObject<{}>
-  >
-  // (studentSchema);
-  (z.object({}));
+  >(z.object({}));
+
+  const { isOpen, onOpen, onClose, onOpenChange } = useDisclosure();
 
   const [stepperConfig, setStepperConfig] = useState<
     ReturnType<typeof defineStepper<any>>
@@ -61,19 +70,19 @@ const NewAccountForm = () => {
       {
         id: "role_specific",
         label: "Role Specific Details",
-        // schema: studentSchema,
         schema: roleSpecificSchema,
       },
       {
         id: "review",
         label: "Review",
-        // schema: baseUserSchema.merge(studentSchema),
         schema: baseUserSchema,
       }
     )
   );
 
-  const fullSchema = baseUserSchema.merge(roleSpecificSchema);
+  const fullSchema = baseUserSchema
+    .merge(roleSpecificSchema)
+    .merge(reviewSchema);
   type FullSchemaType = z.infer<typeof fullSchema>;
 
   const form = useForm<FullSchemaType>({
@@ -82,43 +91,28 @@ const NewAccountForm = () => {
       ...baseUserValues,
       ...studentValues,
       ...facultyValues,
+      ...checkBoxValue,
     },
-    mode: "onChange",
+    mode: "onTouched",
   });
 
+  const { role, isChecked } = form.getValues();
   const stepper = stepperConfig.useStepper();
   const { steps, utils } = stepperConfig;
   const currentIndex = utils.getIndex(stepper.current.id);
-  const [isLoading, setisLoading] = useState(false);
-  const router = useRouter();
+  const showToast = useShowToast();
 
-  const showToast = (message: string, status: number) => {
-    if (message) {
-      switch (Math.floor(status / 100)) {
-        case 2:
-          toast.success(message);
-          router.refresh();
-          break;
-        case 4:
-          toast.error(message);
-          break;
-        case 5:
-          toast.info(message);
-      }
-    }
-  };
-  console.log(form.getValues());
-
-  const handleNext = async () => {
+  const handleNext = useCallback(async () => {
+    console.log("clicked next..");
     let valid;
     if (stepper.current.id === "user") {
       valid = await form.trigger(
         Object.keys(baseUserValues) as (keyof typeof baseUserValues)[]
       );
+
       if (!valid) return;
 
       const role = form.getValues("role") as UserRoleType;
-
       let roleSchema;
 
       switch (role) {
@@ -159,7 +153,7 @@ const NewAccountForm = () => {
         );
       }
     } else {
-      if (form.getValues().role === "Student")
+      if (role === "Student")
         valid = await form.trigger([
           ...Object.keys(baseUserValues),
           ...Object.keys(studentValues),
@@ -173,66 +167,102 @@ const NewAccountForm = () => {
       if (!valid) return;
     }
 
-    setisLoading(true);
-
-    if (stepper.current.id === "user") {
-      const { status, message } = await createUserAccount(
-        form.getValues() as FullSchemaType
-      );
-      setisLoading(false);
-      if (status !== 201) showToast(message, status);
-    }
-
     stepper.next();
+  }, [
+    form,
+    stepper,
+    baseUserValues,
+    setRoleSpecificSchema,
+    setStepperConfig,
+    defineStepper,
+    baseUserSchema,
+    studentValues,
+    facultyValues,
+  ]);
+
+  const submitForm = async (data: FullSchemaType) => {
+    const { status, message } = await createUserAccount(data);
+    showToast(message, status);
+    if (status === 201) {
+      onClose();
+      form.reset();
+    }
   };
 
   return (
-    <HandleServerAction<FullSchemaType>
-      submitFunction={async () => {
-        return { message: "", status: 400 };
-      }}
-      modalSize="sm"
-      form={form}
-      modalHeaderText="Add New Course"
-      btnText="Add course"
-      loadingBtnText="Adding"
-    >
-      <div className="flex justify-between">
-        <h2 className="text-lg font-medium">{stepper.current.label}</h2>
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">
-            Step {currentIndex + 1} of {steps.length}
-          </span>
-        </div>
-      </div>
-      <div className="space-y-4">
-        {stepper.switch({
-          user: () => (
-            <UserStepper
-            // selectedRole={selectedRole}
-            // setselectedRole={setselectedRole}
-            />
-          ),
-          role_specific: () => <RoleStepper role={form.getValues().role as UserRoleType} />,
-        })}
-        <div className="flex justify-end gap-4">
-          <Button
-            variant="flat"
-            onClick={stepper.prev}
-            disabled={stepper.isFirst}
-          >
-            Back
-          </Button>
-          {!stepper.isLast ? (
-            <Button isLoading={isLoading} onClick={handleNext}>
-              Next
-            </Button>
-          ) : (
-            <Button type="submit">Submit</Button>
+    <>
+      <Button color="primary" onPress={onOpen}>
+        Create New Account
+      </Button>
+      <Modal
+        isOpen={isOpen}
+        isDismissable={false}
+        placement="center"
+        size={stepper.current.id === "review" ? "md" : "sm"}
+        onOpenChange={onOpenChange}
+      >
+        <ModalContent>
+          {() => (
+            <FormProvider {...form}>
+              <form onSubmit={form.handleSubmit(submitForm)} className="pb-3">
+                <ModalBody>
+                  <div className="flex justify-between mt-8">
+                    <h2 className="text-lg font-medium">
+                      {stepper.current.label}
+                    </h2>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-muted-foreground">
+                        Step {currentIndex + 1} of {steps.length}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="space-y-4">
+                    {stepper.switch({
+                      user: () => <UserStepper />,
+                      role_specific: () => (
+                        <RoleStepper role={role as UserRoleType} />
+                      ),
+                      review: () => <ReviewStep />,
+                    })}
+                    <div className="flex justify-end gap-4">
+                      <Button
+                        type="button"
+                        variant="flat"
+                        onClick={() => {
+                          if (stepper.current.id === "review" && isChecked) {
+                            showToast(
+                              "Deselect checkbox to go back",
+                              "warning"
+                            );
+                            return;
+                          }
+                          stepper.prev();
+                        }}
+                        disabled={stepper.isFirst}
+                      >
+                        Back
+                      </Button>
+                      {!stepper.isLast ? (
+                        <Button type="button" onClick={handleNext}>
+                          Next
+                        </Button>
+                      ) : (
+                        <Button
+                          type="submit"
+                          isLoading={form.formState.isSubmitting}
+                        >
+                          Submit
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </ModalBody>
+              </form>
+            </FormProvider>
           )}
-        </div>
-      </div>
-    </HandleServerAction>
+        </ModalContent>
+      </Modal>
+    </>
   );
 };
 

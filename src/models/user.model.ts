@@ -11,7 +11,6 @@ const userSchema: Schema<UserDocument> = new Schema(
       lowercase: true,
       unique: true,
       trim: true,
-      // index: true,
     },
     password: {
       type: String,
@@ -31,9 +30,7 @@ const userSchema: Schema<UserDocument> = new Schema(
       type: String,
       unique: true,
       trim: true,
-      //  index: true
     },
-    // For password reset / verification
     resetPasswordToken: {
       type: String,
       unique: true,

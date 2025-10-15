@@ -1,16 +1,24 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { useEffect, useTransition } from "react";
+import { use, useEffect, useTransition } from "react";
 import Link from "next/link";
-import { toast } from "sonner";
-import { Button, Card, CardBody, CardHeader, cn, Input } from "@heroui/react";
+import {
+  addToast,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  cn,
+  Input,
+} from "@heroui/react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signInSchema, signInSchemaType } from "../../../schemas/signInSchema";
 import SignInButtons from "./SignInButtons";
 import HomeLink from "../../HomeLink";
 import { useRouter } from "next/navigation";
+import useShowToast from "@/src/utils/showToast";
 
 export function SignInForm({
   errorMessage,
@@ -20,9 +28,10 @@ export function SignInForm({
 }) {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
+  const showToast = useShowToast();
 
   useEffect(() => {
-    if (errorMessage) toast.error(errorMessage);
+    if (errorMessage) showToast(errorMessage, 400);
   }, [errorMessage]);
 
   const form = useForm<signInSchemaType>({
@@ -42,7 +51,7 @@ export function SignInForm({
         redirect: false,
       });
 
-      if (res.error) toast.error(res.code);
+      if (res.error) showToast(res.code!, 400);
       else if (res?.url) router.replace("/dashboard");
     });
   };

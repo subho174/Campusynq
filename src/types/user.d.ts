@@ -2,10 +2,10 @@ import { Document, Types } from "mongoose";
 
 export type UserRoleType = "Student" | "Faculty" | "Admin" | "Staff";
 export interface IUser {
-  _id?: Types.ObjectId;
+  _id: string;
   email: string;
   password?: string;
-  role?: UserRoleType
+  role: UserRoleType
   // "superadmin" |
   // isActive: boolean;
   username: string;

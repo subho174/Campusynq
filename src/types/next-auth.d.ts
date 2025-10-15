@@ -1,4 +1,5 @@
 import NextAuth, { DefaultSession } from "next-auth";
+import { UserRoleType } from "./user";
 
 declare module "next-auth" {
   interface Session {
@@ -6,12 +7,14 @@ declare module "next-auth" {
       id: string;
       name: string;
       email: string;
+      role: UserRoleType;
     } & DefaultSession["user"];
   }
   interface User {
     id: string;
     name: string;
     email: string;
+    role: UserRoleType
     password?: string;
   }
 }
@@ -21,5 +24,6 @@ declare module "next-auth/jwt" {
     id: string;
     name: string;
     email: string;
+    role: UserRoleType;
   }
 }

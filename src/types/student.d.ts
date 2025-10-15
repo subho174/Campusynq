@@ -14,7 +14,8 @@ export interface IStudent {
   userId?: Types.ObjectId;
   rollNumber: string;
   program?: ProgramType;
-  department?: Types.ObjectId;
+  // department?: Types.ObjectId;
+  department?: String;
   admissionYear?: number;
   currentSemester?: number;
   //   batch?: string;

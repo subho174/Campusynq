@@ -7,16 +7,16 @@ export interface Attachment {
 }
 
 export interface IAssignment {
-  _id?: Types.ObjectId,
+  _id?: string,
   title: string;
   description?: string;
   subject: Types.ObjectId;
   //   course?: Types.ObjectId;
   createdBy: Types.ObjectId;
-  dueDate: Date;
+  dueDate?: Date;
   maxMarks?: number;
   allowLateSubmission: boolean;
-  attachments?: Attachment[];
+  attachment?: Attachment;
   //   visibleTo?: string[]; // optional array of batch/section IDs
   createdAt?: Date;
   updatedAt?: Date;

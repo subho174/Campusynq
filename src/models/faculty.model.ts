@@ -11,20 +11,22 @@ const facultySchema: Schema<FacultyDocument> = new Schema(
       unique: true,
     },
     department: {
-      type: Schema.Types.ObjectId,
-      ref: "Department",
+      // type: Schema.Types.ObjectId,
+      // ref: "Department",
+      type: String,
+      required: [true, "Department is required"],
     },
     designation: {
       type: String,
       enum: designations,
       required: [true, "Role is required"],
     },
-    subjects: [
-      {
-        type: Schema.Types.ObjectId,
-        ref: "Subject",
-      },
-    ],
+    // subjects: [
+    //   {
+    //     type: Schema.Types.ObjectId,
+    //     ref: "Subject",
+    //   },
+    // ],
     leavesTaken: [
       {
         date: Date,

@@ -8,7 +8,7 @@ import { JWT } from "next-auth/jwt";
 import UserModel from "@/src/models/user.model";
 import { IUser } from "@/src/types/user";
 
-type extendedUser = IUser & { isLoggingIn: string };
+// type extendedUser = IUser & { isLoggingIn: string };
 class CustomError extends CredentialsSignin {
   constructor(msg: string) {
     super();
@@ -33,20 +33,18 @@ export const { handlers, auth } = NextAuth({
         username: { label: "Username", type: "text" },
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
-        // isLoggingIn: { type: "boolean" },
       },
       async authorize(
-        credentials: Partial<
-          Record<"username" | "email" | "password" | "isLoggingIn", unknown>
-        >
+        credentials: Partial<Record<"username" | "email" | "password", unknown>>
+        //  | "isLoggingIn"
       ) {
         try {
-          const { email, password } = credentials as extendedUser;
+          const { email, password } = credentials as IUser;
+          //  extendedUser;
 
           await connectDB();
           let user = await UserModel.findOne({ email }).select("+password");
 
-          // if (isLoggingIn === "true") {
           if (!user)
             throw new CustomError(
               "User not found. Please ask Admin to create your account."
@@ -58,22 +56,12 @@ export const { handlers, auth } = NextAuth({
           );
 
           if (!isPasswordCorrect) throw new CustomError("Incorrect password");
-          // }
-          // else {
-          //   if (user)
-          //     throw new CustomError("User already exists. Please Login");
-
-          //   user = await UserModel.create({
-          //     username,
-          //     email,
-          //     password,
-          //   });
-          // }
 
           return {
             id: user._id!.toString(),
             name: user.username,
             email: user.email,
+            role: user.role,
           };
         } catch (error) {
           console.log(error);
@@ -89,7 +77,6 @@ export const { handlers, auth } = NextAuth({
   ],
   callbacks: {
     async signIn(params) {
-      // let authType;
       try {
         const { user, account } = params;
         const { email } = user;
@@ -98,30 +85,13 @@ export const { handlers, auth } = NextAuth({
 
         if (account?.provider === "credentials") return true;
 
-        // const cookieStore = await cookies();
-        // authType = cookieStore.get("authType")?.value;
-
-        // if (!authType)
-        //   return `/${authType}?code=Type of Authentication not found`;
-
         const existingUser = await UserModel.findOne({ email });
 
-        // if (authType === "sign-up") {
-        //   if (existingUser) return `/${authType}?code=User already exists`;
-
-        //   const newUser = await UserModel.create({
-        //     username: name,
-        //     email,
-        //   });
-
-        //   user.id = newUser._id!.toString();
-        // }
-        //  else {
         if (!existingUser)
           return `/sign-in?code=User not found. Please ask Admin to create your account.`;
 
         user.id = existingUser._id!.toString();
-        // }
+        user.role = existingUser.role;
 
         return true;
       } catch (error) {
@@ -135,6 +105,7 @@ export const { handlers, auth } = NextAuth({
         session.user.id = token.id;
         session.user.name = token.name;
         session.user.email = token.email;
+        session.user.role = token.role;
       }
       return session;
     },
@@ -143,6 +114,7 @@ export const { handlers, auth } = NextAuth({
         token.id = user.id;
         token.name = user.name;
         token.email = user.email;
+        token.role = user.role;
       }
       return token;
     },
